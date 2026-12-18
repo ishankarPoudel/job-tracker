@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "migration:generate": "tsx ./node_modules/typeorm/cli.js migration:generate -d src/db/cli-data-source.ts",
+    "migration:run": "tsx ./node_modules/typeorm/cli.js migration:run -d src/db/cli-data-source.ts",
+   "migration:revert": "tsx ./node_modules/typeorm/cli.js migration:revert -d src/db/cli-data-source.ts",
+   "seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
     "next": "16.5.3",
