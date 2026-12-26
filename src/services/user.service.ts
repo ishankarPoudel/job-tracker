@@ -28,3 +28,12 @@ export async function createUser(email: string, password: string) {
     throw e;
   }
 }
+
+// Used when the email doesn't exist, so a missing user takes as long as a wrong password
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 12);
+
+export async function verifyCredentials(email: string, password: string) {
+  const user = await findUserByEmail(email);
+  const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+  return user && ok ? user : null;
+}

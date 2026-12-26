@@ -2,16 +2,17 @@
 
 import { redirect } from "next/navigation";
 
-import { createUser, EmailTakenError } from "@/services/user.service";
-import { createSession } from "@/lib/session";
-import { signupSchema } from "@/lib/schemas.ts/auth";
+import { createUser, EmailTakenError, verifyCredentials } from "@/services/user.service";
+import { createSession, deleteSession } from "@/lib/session";
+import { loginSchema, signupSchema } from "@/lib/schemas.ts/auth";
 
 export type AuthFormState =
   | {
-      errors?: { email?: string[]; password?: string[] };
+     errors?: { email?: string[]; password?: string[]; form?: string[] };
       values?: { email: string };
     }
   | undefined;
+  
 
 export async function signupAction(
   _prev: AuthFormState,
@@ -38,4 +39,29 @@ export async function signupAction(
   }
 
   redirect("/applications");
+}
+
+export async function loginAction(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = String(formData.get("email") ?? "");
+
+  const parsed = loginSchema.safeParse({ email, password: formData.get("password") });
+  if (!parsed.success) {
+    return { errors: parsed.error.flatten().fieldErrors, values: { email } };
+  }
+
+  const user = await verifyCredentials(parsed.data.email, parsed.data.password);
+  if (!user) {
+    return { errors: { form: ["Invalid email or password"] }, values: { email } };
+  }
+
+  await createSession(user.id);
+  redirect("/applications");
+}
+
+export async function logoutAction() {
+  await deleteSession();
+  redirect("/login");
 }
